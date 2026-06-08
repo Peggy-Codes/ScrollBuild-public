@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Node.js（アイコン生成スクリプト実行時の残骸）
+node_modules/
+
+# エディタ
+.vscode/
+*.swp

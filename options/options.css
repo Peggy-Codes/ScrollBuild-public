@@ -1,0 +1,335 @@
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #07011a;
+  font-family: 'Courier New', Courier, monospace;
+  color: #c8c8e0;
+  min-height: 100vh;
+}
+
+/* ─── Page layout ─────────────────────────────────────────── */
+
+.page {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+
+/* ─── Header ──────────────────────────────────────────────── */
+
+.header {
+  border-bottom: 1px solid #1e1e38;
+  padding: 28px 0 20px;
+}
+
+.logo {
+  display: block;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  color: #ffd700;
+}
+
+.tagline {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #4a4a6a;
+  letter-spacing: 0.5px;
+}
+
+/* ─── Main ────────────────────────────────────────────────── */
+
+.main {
+  padding-top: 32px;
+}
+
+.section-title {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #7070a0;
+  margin-bottom: 20px;
+}
+
+/* ─── Scene cards ─────────────────────────────────────────── */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.scene-card {
+  position: relative;
+  background: #0d0221;
+  border: 2px solid #1e1e38;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.scene-card:hover {
+  border-color: #3a3a5a;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+}
+
+.scene-card.selected {
+  border-color: #ffd700;
+  box-shadow: 0 0 12px rgba(255,215,0,0.2);
+}
+
+.check-mark {
+  display: none;
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 13px;
+  color: #ffd700;
+  font-weight: bold;
+}
+
+.scene-card.selected .check-mark {
+  display: block;
+}
+
+/* ─── Preview area ────────────────────────────────────────── */
+
+.preview {
+  width: 100%;
+  height: 110px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Night City preview */
+.city-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0d0221 0%, #1a1a2e 55%, #16213e 100%);
+}
+
+.city-buildings {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 75px;
+  background:
+    /* Moon glow */
+    radial-gradient(circle 14px at 82% 18%, rgba(247,215,148,0.18) 0%, transparent 100%),
+    /* Buildings as box-shadow trick via gradient stripes */
+    linear-gradient(
+      to right,
+      transparent  5px, #3d3d5c  5px, #3d3d5c 28px,
+      transparent 28px, transparent 32px,
+      #1a1a3a 32px, #1a1a3a 58px,
+      transparent 58px, transparent 62px,
+      #0f0f1f 62px, #0f0f1f 100px,
+      transparent 100px, transparent 102px,
+      #2a2a4a 102px, #2a2a4a 118px,
+      transparent 118px, transparent 120px,
+      #151528 120px, #151528 155px,
+      transparent 155px
+    );
+}
+
+/* Tokyo Tower preview */
+.tokyo-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #160421 0%, #432052 52%, #c56a55 100%);
+}
+
+.tokyo-preview-buildings {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 45px;
+  background:
+    linear-gradient(
+      to right,
+      #1a1830 0 24px,
+      transparent 24px 30px,
+      #211d38 30px 56px,
+      transparent 56px 150px,
+      #211d38 150px 178px,
+      transparent 178px 186px,
+      #1a1830 186px 220px,
+      transparent 220px
+    );
+}
+
+.tokyo-preview-tower {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 96px;
+  height: 104px;
+  transform: translateX(-50%);
+}
+
+.tokyo-preview-tower::before,
+.tokyo-preview-tower::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 88px;
+  background: repeating-linear-gradient(180deg, #e84a3a 0 18px, #f6ead2 18px 32px);
+}
+
+.tokyo-preview-tower::before {
+  left: 20px;
+  transform: skewX(-18deg);
+}
+
+.tokyo-preview-tower::after {
+  right: 20px;
+  transform: skewX(18deg);
+}
+
+.tokyo-preview-tower {
+  background:
+    linear-gradient(#e84a3a, #e84a3a) 47px 0 / 4px 44px no-repeat,
+    linear-gradient(#e84a3a, #e84a3a) 31px 48px / 34px 10px no-repeat,
+    linear-gradient(#f6ead2, #f6ead2) 36px 52px / 24px 3px no-repeat,
+    linear-gradient(#e84a3a, #e84a3a) 18px 75px / 60px 9px no-repeat,
+    linear-gradient(#f6ead2, #f6ead2) 24px 78px / 48px 3px no-repeat;
+}
+
+/* Kinkaku-ji preview */
+.kinkakuji-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #25355f 0%, #8aa6b8 56%, #e8c58a 100%);
+}
+
+.kinkakuji-preview-trees {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle 18px at 9% 70%, #1d3a24 0 70%, transparent 72%),
+    radial-gradient(circle 16px at 23% 72%, #102014 0 70%, transparent 72%),
+    radial-gradient(circle 17px at 83% 70%, #1d3a24 0 70%, transparent 72%),
+    radial-gradient(circle 19px at 95% 72%, #102014 0 70%, transparent 72%),
+    linear-gradient(#4b3522, #4b3522) 0 76px / 100% 8px no-repeat;
+}
+
+.kinkakuji-preview-pavilion {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  width: 116px;
+  height: 72px;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(#ffe08a, #ffe08a) 46px 0 / 4px 7px no-repeat,
+    linear-gradient(#18291f, #18291f) 22px 9px / 72px 8px no-repeat,
+    linear-gradient(#d9a928, #d9a928) 35px 17px / 46px 16px no-repeat,
+    linear-gradient(#07130d, #07130d) 14px 33px / 88px 7px no-repeat,
+    linear-gradient(#d9a928, #d9a928) 25px 40px / 68px 18px no-repeat,
+    linear-gradient(#07130d, #07130d) 0 58px / 116px 6px no-repeat,
+    linear-gradient(#d9a928, #d9a928) 12px 64px / 92px 8px no-repeat;
+}
+
+.kinkakuji-preview-water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 31px;
+  background:
+    linear-gradient(rgba(226,174,54,0.42), rgba(226,174,54,0.42)) 96px 5px / 72px 4px no-repeat,
+    linear-gradient(rgba(226,174,54,0.28), rgba(226,174,54,0.28)) 108px 15px / 50px 3px no-repeat,
+    linear-gradient(#5f8b9a, #5f8b9a) 24px 21px / 40px 1px no-repeat,
+    linear-gradient(#5f8b9a, #5f8b9a) 178px 18px / 48px 1px no-repeat,
+    linear-gradient(180deg, #263c54 0%, #18304a 100%);
+}
+
+/* Pyramids preview */
+.pyramids-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle 13px at 84% 24%, #ffe09a 0 98%, transparent 100%),
+    linear-gradient(180deg, #143c66 0%, #e09a55 62%, #f2cf83 100%);
+}
+
+.pyramids-preview-dunes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38px;
+  background:
+    linear-gradient(#d29a56, #d29a56) 0 0 / 100% 7px no-repeat,
+    linear-gradient(#b9773a, #b9773a) 0 7px / 100% 31px no-repeat;
+}
+
+.pyramids-preview-pyramids {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(118deg, transparent 0 49%, #d9b16f 50% 63%, #bc8e4e 64% 100%) 24px 32px / 118px 74px no-repeat,
+    linear-gradient(118deg, transparent 0 49%, #d9b16f 50% 63%, #bc8e4e 64% 100%) 154px 50px / 86px 56px no-repeat;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.pyramids-preview-sphinx {
+  position: absolute;
+  right: 4px;
+  bottom: 21px;
+  width: 90px;
+  height: 42px;
+  background:
+    linear-gradient(#9f6330, #9f6330) 28px 20px / 60px 13px no-repeat,
+    linear-gradient(#9f6330, #9f6330) 12px 29px / 78px 8px no-repeat,
+    linear-gradient(#9f6330, #9f6330) 4px 4px / 24px 28px no-repeat,
+    linear-gradient(#53301d, #53301d) 0 7px / 6px 22px no-repeat,
+    linear-gradient(#53301d, #53301d) 28px 7px / 6px 22px no-repeat;
+}
+
+/* Card info */
+.card-info {
+  padding: 12px 14px 14px;
+}
+
+.card-name {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  color: #e0e0f8;
+  letter-spacing: 0.5px;
+}
+
+.card-desc {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  color: #4a4a6a;
+  letter-spacing: 0.3px;
+}
+
+/* ─── Save notice ─────────────────────────────────────────── */
+
+.save-notice {
+  margin-top: 20px;
+  font-size: 11px;
+  color: #ffd700;
+  letter-spacing: 1px;
+  min-height: 16px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.save-notice.visible {
+  opacity: 1;
+}

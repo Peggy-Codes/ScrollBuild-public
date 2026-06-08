@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ScrollBuild — 設定</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+
+    <header class="header">
+      <div class="header-inner">
+        <span class="logo">SCROLLBUILD</span>
+        <p class="tagline">スクロールで世界の建築が育つ</p>
+      </div>
+    </header>
+
+    <main class="main">
+      <h2 class="section-title">表示するランドマークを選択</h2>
+
+      <div class="card-grid">
+
+        <button class="scene-card" data-scene="city" type="button">
+          <div class="preview city-preview" aria-hidden="true">
+            <div class="preview-sky city-sky"></div>
+            <div class="preview-buildings city-buildings"></div>
+          </div>
+          <div class="card-info">
+            <span class="card-name">Night City</span>
+            <span class="card-desc">夜の摩天楼（デフォルト）</span>
+          </div>
+          <span class="check-mark" aria-hidden="true">✓</span>
+        </button>
+
+        <button class="scene-card" data-scene="tokyo_tower" type="button">
+          <div class="preview tokyo-preview" aria-hidden="true">
+            <div class="preview-sky tokyo-sky"></div>
+            <div class="tokyo-preview-buildings"></div>
+            <div class="tokyo-preview-tower"></div>
+          </div>
+          <div class="card-info">
+            <span class="card-name">Tokyo Tower</span>
+            <span class="card-desc">夕景の東京タワー</span>
+          </div>
+          <span class="check-mark" aria-hidden="true">✓</span>
+        </button>
+
+        <button class="scene-card" data-scene="kinkakuji" type="button">
+          <div class="preview kinkakuji-preview" aria-hidden="true">
+            <div class="preview-sky kinkakuji-sky"></div>
+            <div class="kinkakuji-preview-trees"></div>
+            <div class="kinkakuji-preview-pavilion"></div>
+            <div class="kinkakuji-preview-water"></div>
+          </div>
+          <div class="card-info">
+            <span class="card-name">金閣寺</span>
+            <span class="card-desc">池に映る黄金の楼閣</span>
+          </div>
+          <span class="check-mark" aria-hidden="true">✓</span>
+        </button>
+
+        <button class="scene-card" data-scene="pyramids" type="button">
+          <div class="preview pyramids-preview" aria-hidden="true">
+            <div class="preview-sky pyramids-sky"></div>
+            <div class="pyramids-preview-dunes"></div>
+            <div class="pyramids-preview-pyramids"></div>
+            <div class="pyramids-preview-sphinx"></div>
+          </div>
+          <div class="card-info">
+            <span class="card-name">Pyramids</span>
+            <span class="card-desc">ピラミッドとスフィンクス</span>
+          </div>
+          <span class="check-mark" aria-hidden="true">✓</span>
+        </button>
+
+      </div>
+
+      <p class="save-notice" id="save-notice" aria-live="polite"></p>
+    </main>
+
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

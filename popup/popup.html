@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScrollBuild</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+
+    <header class="header">
+      <span class="title">SCROLLBUILD</span>
+      <span class="progress-text" id="progress-text">0%</span>
+    </header>
+
+    <!-- ピクセルアート都市ビュー -->
+    <div class="canvas-wrapper">
+      <canvas id="city-canvas" width="320" height="180"></canvas>
+    </div>
+
+    <!-- スクロール進捗バー -->
+    <div class="progress-bar" title="スクロール率">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <footer class="footer">
+      <span class="hint">スクロールで街が育ちます</span>
+    </footer>
+
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

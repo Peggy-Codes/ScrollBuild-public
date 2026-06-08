@@ -1,0 +1,78 @@
+@startuml ScrollBuild_Sequence
+'==============================================================
+' ScrollBuild シーケンス図（横長・線のみ・塗りつぶしなし・透過）
+' 起動 → スクロール → シーン切替 の主要フロー
+'==============================================================
+
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName "Helvetica"
+skinparam defaultFontSize 13
+skinparam LifelineStrategy solid
+
+skinparam sequence {
+  ArrowColor #000000
+  ArrowFontColor #000000
+  LifeLineBorderColor #000000
+  LifeLineBackgroundColor transparent
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor transparent
+  ParticipantFontColor #000000
+  ActorBorderColor #000000
+  ActorBackgroundColor transparent
+  ActorFontColor #000000
+  DividerBackgroundColor transparent
+  DividerBorderColor #000000
+  DividerFontColor #000000
+  GroupBorderColor #000000
+  GroupFontColor #000000
+  GroupHeaderFontColor #000000
+}
+skinparam database {
+  BackgroundColor transparent
+  FontColor #000000
+  BorderColor #000000
+}
+
+title ScrollBuild シーケンス図 — 起動 / スクロール / シーン切替
+
+actor ユーザー as U
+participant "Web ページ" as PAGE
+participant "content.js\n(検知 + ウィジェット)" as CS
+participant "service-worker.js" as SW
+participant "options.js\n(設定ページ)" as OPT
+database "chrome.storage.local" as STORE
+participant "popup.js" as POPUP
+participant "Renderer\n(City/TokyoTower/\nKinkakuji/Pyramids)" as R
+participant "Canvas\n320x180px" as CV
+
+== 起動：ウィジェット表示 ==
+U -> SW : 拡張アイコンをクリック
+SW -> STORE : set widgetVisible = true
+STORE --> CS : onChanged(widgetVisible)
+CS -> CS : Shadow DOM ウィジェットを表示
+CS -> R : 動的 import (runtime.getURL) して生成
+CS -> R : render(scrollProgress, timestamp)  (RAF ループ)
+R -> CV : 現在の進捗まで描画
+
+== スクロール：街が成長 ==
+U -> PAGE : ページをスクロール
+PAGE --> CS : scroll イベント
+CS -> CS : 50ms throttle / 位置 ÷ 高さ = 進捗
+CS -> STORE : set scrollProgress
+STORE --> CS : onChanged(scrollProgress)
+STORE --> POPUP : onChanged(scrollProgress)
+CS -> R : render(進捗, timestamp)
+POPUP -> R : render(進捗, timestamp)
+R -> CV : 建築物を下から成長描画 (0%=更地 / 100%=完成)
+
+== 設定：シーン切替 ==
+U -> OPT : シーンカードを選択
+OPT -> STORE : set selectedScene
+STORE --> CS : onChanged(selectedScene)
+CS -> R : 新シーンを動的 import して差し替え
+STORE --> POPUP : onChanged(selectedScene)
+POPUP -> R : applyScene で Renderer を再生成
+R -> CV : 選択シーンを描画
+
+@enduml

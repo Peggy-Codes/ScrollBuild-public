@@ -1,0 +1,44 @@
+@startuml ScrollBuild_HowItWorks
+'==============================================================
+' ScrollBuild 動作の仕組み（大まかな流れ）
+' 横長・線のみ・塗りつぶしなし・透過
+' スクロール率 0〜100% という1つの値が流れる一方向パイプライン
+'==============================================================
+
+left to right direction
+
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName "Helvetica"
+skinparam defaultFontSize 13
+skinparam ArrowColor #000000
+skinparam ArrowFontColor #000000
+skinparam ArrowFontSize 11
+
+skinparam rectangle {
+  BackgroundColor transparent
+  FontColor #000000
+  BorderColor #000000
+}
+skinparam database {
+  BackgroundColor transparent
+  FontColor #000000
+  BorderColor #000000
+}
+
+title 動作の仕組み — スクロール率(0〜100%)が「検知 → 保存 → 監視 → 描画」と一方向に流れる
+
+rectangle "①  スクロールを検知\n──────────\ncontent.js\n位置 ÷ ページの高さ\n= 0〜100% の1つの値" as S1
+rectangle "②  値を保存\n──────────\ncontent.js\n進捗を共有メモリへ書き込み\n50ms ごとに間引き" as S2
+database "chrome.storage.local\n──────────\nscrollProgress\n(状態を一元管理)" as STORE
+rectangle "③  変化を監視\n──────────\npopup.js / ウィジェット\nonChanged で変化した\n瞬間だけ受け取る" as S3
+rectangle "④  下から描画\n──────────\nrenderer.js\n進捗に応じて建築物が成長\nCanvas 320 x 180px" as S4
+rectangle "ピクセルアートの街\n──────────\n0% = 更地\n100% = 完成\n上スクロールで自然に巻き戻る" as OUT
+
+S1 --> S2 : 進捗を算出
+S2 --> STORE : 書き込み
+STORE --> S3 : onChanged 通知
+S3 --> S4 : 進捗を渡す
+S4 --> OUT : 毎フレーム描画
+
+@enduml

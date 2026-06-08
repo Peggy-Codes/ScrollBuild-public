@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "ScrollBuild",
+  "version": "1.0.0",
+  "description": "スクロールに連動してピクセルアートの世界的建築物が成長するChrome拡張機能",
+  "permissions": ["storage"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/content.js"],
+      "run_at": "document_idle",
+      "type": "module"
+    }
+  ],
+  "options_page": "options/options.html",
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "popup/renderer.js",
+        "popup/building-data.js",
+        "popup/tokyo-tower-renderer.js",
+        "popup/tokyo-tower-data.js",
+        "popup/kinkakuji-renderer.js",
+        "popup/kinkakuji-data.js",
+        "popup/pyramids-renderer.js",
+        "popup/pyramids-data.js"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  }
+}

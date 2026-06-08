@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ScrollBuild — 開発プレビュー</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      font-family: 'Courier New', monospace;
+      color: #aaa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      gap: 16px;
+    }
+    h1 { color: #ffd700; font-size: 14px; letter-spacing: 2px; }
+    .popup-frame {
+      border: 1px solid #333;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px #0008;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+    }
+    input[type=range] { width: 280px; accent-color: #ffd700; }
+    .note {
+      font-size: 10px;
+      color: #555;
+      text-align: center;
+      max-width: 340px;
+    }
+  </style>
+</head>
+<body>
+  <h1>SCROLLBUILD — DEV PREVIEW</h1>
+
+  <!-- ポップアップの HTML/CSS をそのまま埋め込む -->
+  <div class="popup-frame">
+    <div style="
+      width:320px; background:#0d0221;
+      font-family:'Courier New',monospace; overflow:hidden;
+    ">
+      <div style="
+        display:flex; justify-content:space-between; align-items:center;
+        padding:5px 10px; background:#100a1e; border-bottom:1px solid #2a2a4a;
+      ">
+        <span style="color:#ffd700;font-size:10px;letter-spacing:1.5px;font-weight:bold;">SCROLLBUILD</span>
+        <span id="progress-text" style="color:#7070a0;font-size:11px;">0%</span>
+      </div>
+      <div style="line-height:0">
+        <canvas id="city-canvas" width="320" height="180"
+          style="display:block;width:320px;height:180px;image-rendering:pixelated;"></canvas>
+      </div>
+      <div style="height:4px;background:#1a1a2e;">
+        <div id="progress-fill" style="height:100%;width:0%;
+          background:linear-gradient(90deg,#4a4e99 0%,#ffd700 100%);
+          transition:width .12s ease-out;border-radius:0 2px 2px 0;"></div>
+      </div>
+      <div style="padding:4px 10px;background:#100a1e;border-top:1px solid #1a1a2e;text-align:center;">
+        <span style="color:#3a3a5a;font-size:9px;letter-spacing:0.5px;">スクロールで街が育ちます</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- スライダーで手動テスト -->
+  <div class="controls">
+    <span>シーン:</span>
+    <select id="scene-select" style="font-family:inherit;background:#1a1a2e;color:#ddd;border:1px solid #333;padding:2px 6px;">
+      <option value="city">夜の都市</option>
+      <option value="tokyo_tower">東京タワー</option>
+      <option value="kinkakuji">金閣寺</option>
+      <option value="pyramids">ピラミッドとスフィンクス</option>
+    </select>
+  </div>
+
+  <div class="controls">
+    <span>スクロール率:</span>
+    <input type="range" id="slider" min="0" max="100" value="0">
+    <span id="slider-label">0%</span>
+  </div>
+
+  <p class="note">
+    ※ このファイルは開発確認用です。<br>
+    拡張機能として動作させる場合は Chrome の「拡張機能を管理」で<br>
+    ScrollBuild フォルダを読み込んでください。
+  </p>
+
+  <script type="module">
+    // 各シーンのレンダラーを直接 import
+    import { CityRenderer } from './popup/renderer.js';
+    import { TokyoTowerRenderer } from './popup/tokyo-tower-renderer.js';
+    import { KinkakujiRenderer } from './popup/kinkakuji-renderer.js';
+    import { PyramidsRenderer } from './popup/pyramids-renderer.js';
+
+    const SCENES = {
+      city: CityRenderer,
+      tokyo_tower: TokyoTowerRenderer,
+      kinkakuji: KinkakujiRenderer,
+      pyramids: PyramidsRenderer,
+    };
+
+    const canvas       = document.getElementById('city-canvas');
+    const progressText = document.getElementById('progress-text');
+    const progressFill = document.getElementById('progress-fill');
+    const slider       = document.getElementById('slider');
+    const sliderLabel  = document.getElementById('slider-label');
+    const sceneSelect  = document.getElementById('scene-select');
+
+    let renderer = new SCENES[sceneSelect.value](canvas);
+    let scrollProgress = 0;
+
+    sceneSelect.addEventListener('change', () => {
+      renderer = new SCENES[sceneSelect.value](canvas);
+    });
+
+    function updateUI(v) {
+      scrollProgress = v;
+      const pct = Math.round(v * 100);
+      progressText.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+      sliderLabel.textContent  = `${pct}%`;
+    }
+
+    slider.addEventListener('input', () => {
+      updateUI(parseInt(slider.value) / 100);
+    });
+
+    function frame(ts) {
+      renderer.render(scrollProgress, ts);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

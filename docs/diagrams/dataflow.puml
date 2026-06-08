@@ -1,0 +1,79 @@
+@startuml ScrollBuild_DataFlow
+'==============================================================
+' ScrollBuild データフロー図（横長・線のみ・塗りつぶしなし・透過）
+' chrome.storage.local を中心とした状態一元管理 / 疎結合の構造
+'==============================================================
+
+left to right direction
+
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName "Helvetica"
+skinparam defaultFontSize 13
+skinparam ArrowColor #000000
+skinparam ArrowFontColor #000000
+skinparam ArrowFontSize 11
+
+skinparam rectangle {
+  BackgroundColor transparent
+  FontColor #000000
+  BorderColor #000000
+}
+skinparam database {
+  BackgroundColor transparent
+  FontColor #000000
+  BorderColor #000000
+}
+skinparam package {
+  BackgroundColor transparent
+  FontColor #000000
+  BorderColor #000000
+  FontStyle bold
+}
+
+title ScrollBuild データフロー図 — 状態は chrome.storage.local に一元管理
+
+' ── 書き込み側 ──────────────────────────────────────────────
+package "書き込み側 (storage.set)" {
+  rectangle "content.js\n──────────\nスクロール検知\n(scroll / visibilitychange / focus)\n50ms throttle" as CS
+  rectangle "service-worker.js\n──────────\nchrome.action.onClicked\n(拡張アイコンクリック)" as SW
+  rectangle "options.js\n──────────\nシーン選択カードのクリック\n古い値は city へ正規化" as OPT
+}
+
+' ── 中心ハブ ────────────────────────────────────────────────
+database "chrome.storage.local\n────────────────\nscrollProgress\nwidgetVisible\nwidgetCollapsed\nwidgetX / widgetY\nselectedScene" as STORE
+
+' ── 読み取り側 ──────────────────────────────────────────────
+package "読み取り側 (storage.get + onChanged 購読)" {
+  rectangle "content.js : ウィジェット\n──────────\nShadow DOM に注入\nドラッグ移動 / 折りたたみ / 閉じる" as WIDGET
+  rectangle "popup.js\n──────────\nポップアップ表示" as POPUP
+}
+
+' ── データ層 ────────────────────────────────────────────────
+package "データ層 (DOM/Canvas 非依存)" {
+  rectangle "*-data.js\n──────────\nPALETTE / STRUCTURES /\nSTARS / MOON など" as DATA
+}
+
+' ── 描画層 ──────────────────────────────────────────────────
+package "描画層 (Canvas に触る唯一の層)" {
+  rectangle "Renderer\n──────────\nCity / TokyoTower /\nKinkakuji / Pyramids\nrender(scrollProgress, timestamp)" as RENDER
+  rectangle "Canvas\n320 x 180 px\n(下から成長描画)" as CANVAS
+}
+
+' ── 書き込みフロー ──
+CS  --> STORE : set scrollProgress
+SW  --> STORE : set widgetVisible = true
+OPT --> STORE : set selectedScene
+WIDGET ..> STORE : set widgetVisible=false /\nwidgetCollapsed / widgetX,Y
+
+' ── 読み取り / 通知フロー ──
+STORE --> WIDGET : onChanged\nscrollProgress / widgetVisible / selectedScene
+STORE --> POPUP  : onChanged\nscrollProgress / selectedScene
+
+' ── 描画フロー ──
+WIDGET --> RENDER : render(progress, ts)\n(動的 import: runtime.getURL)
+POPUP  --> RENDER : render(progress, ts)\n(静的 import)
+DATA   --> RENDER : import (データのみ)
+RENDER --> CANVAS : 2D 描画
+
+@enduml
